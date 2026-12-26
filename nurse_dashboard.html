@@ -1,0 +1,143 @@
+
+{% extends "base.html" %}
+{% block title %}Nurse Dashboard — Sentinel ICU{% endblock %}
+{% block content %}
+<div class="app-shell min-h-screen flex flex-col lg:flex-row">
+ 
+  <!-- Patient list -->
+  <aside class="clinical-sidebar lg:w-72 bg-[#243b7a] text-white border-b lg:border-b-0 lg:border-r border-[#17295c] p-5">
+    <a href="{{ url_for('index') }}" class="flex items-center gap-3 mb-10"><span class="flex items-center justify-center w-9 h-9 rounded-md bg-[#1b9aaa]"><i data-lucide="activity"></i></span><span><strong class="block">Sentinel</strong><small class="text-slate-400">Nurse workspace</small></span></a>
+    <p class="eyebrow text-[10px] font-semibold text-slate-400 mb-3">ASSIGNED TO {{ nurse_name.upper() }}</p>
+    <ul id="patient-list" class="space-y-2">
+      {% for p in patients %}
+      <li>
+        <button
+          class="patient-item w-full text-left rounded-md px-3 py-3 hover:bg-white/10 border border-transparent"
+          data-patient-id="{{ p.id }}" data-patient-name="{{ p.name }}" data-bed="{{ p.bed }}">
+          <span class="block text-sm font-semibold">{{ p.bed }} — {{ p.name }}</span>
+          <span class="block text-xs text-slate-400">{{ p.diagnosis }}</span><span class="mt-2 block text-[11px] font-semibold text-[#a7c957]">{% if p.bed == 'ICU-09' %}<span class="text-[#ff8175]">● OVERDUE by 14 min</span>{% elif p.bed == 'ICU-07' %}◷ Due in 25 min{% else %}✓ Completed · 10:00 AM{% endif %}</span>
+        </button>
+      </li>
+      {% endfor %}
+    </ul>
+    <button id="add-patient-btn" type="button" class="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-white/15 px-3 py-3 text-sm font-semibold hover:bg-white/10"><i data-lucide="user-plus" class="w-4 h-4"></i> Add patient</button>
+    <form id="add-patient-form" class="mt-4 space-y-3 rounded-md border border-white/10 bg-white/5 p-3" hidden>
+      <p class="text-sm font-semibold">New patient</p>
+      <input name="name" required placeholder="Full name" class="w-full rounded-md border-0 px-3 py-2 text-sm text-ink-900" />
+      <div class="grid grid-cols-2 gap-2"><input name="bed" required placeholder="Bed e.g. ICU-11" class="w-full rounded-md border-0 px-3 py-2 text-sm text-ink-900" /><input name="age" required type="number" min="0" max="120" placeholder="Age" class="w-full rounded-md border-0 px-3 py-2 text-sm text-ink-900" /></div>
+      <input name="mrn" required placeholder="MRN" class="w-full rounded-md border-0 px-3 py-2 text-sm text-ink-900" />
+      <input name="diagnosis" required placeholder="Working diagnosis" class="w-full rounded-md border-0 px-3 py-2 text-sm text-ink-900" />
+      <button class="w-full rounded-md bg-[#a7c957] px-3 py-2 text-sm font-semibold text-ink-900">Create patient</button><p id="add-patient-feedback" class="text-xs" role="status"></p>
+    </form>
+  </aside>
+ 
+  <!-- Vitals entry -->
+  <main class="min-w-0 flex-1 p-5 sm:p-8 max-w-none">
+    <header class="mb-7 flex items-start justify-between gap-4">
+      <div><p class="eyebrow text-xs font-semibold text-clinical-teal">BEDSIDE CHARTING · LIVE</p><h1 class="text-2xl font-semibold text-ink-900 mt-2" id="active-patient-heading">Select a patient</h1>
+      <p class="text-sm text-slate-600" id="active-patient-sub">Choose a bed on the left to chart vitals.</p><p id="last-observation" class="mt-2 text-xs text-slate-400"></p>
+      </div><div class="flex flex-wrap gap-2"><button id="delete-patient-btn" type="button" class="hidden items-center gap-2 rounded-md border border-[#f3c1b8] bg-white px-3 py-2 text-sm font-semibold text-status-critical hover:bg-[#fff0ed]"><i data-lucide="trash-2" class="w-4 h-4"></i> Delete patient</button><button id="export-chart-btn" type="button" class="flex items-center gap-2 rounded-md border border-slate-100 bg-white px-3 py-2 text-sm font-semibold"><i data-lucide="file-down" class="w-4 h-4"></i> Export chart</button><button id="family-link-btn" type="button" class="hidden items-center gap-2 rounded-md border border-slate-100 bg-white px-3 py-2 text-sm font-semibold"><i data-lucide="share-2" class="w-4 h-4"></i> Family link</button><a href="{{ url_for('doctor_dashboard') }}" class="hidden sm:flex items-center gap-2 rounded-md border border-slate-100 bg-white px-3 py-2 text-sm font-semibold"><i data-lucide="scan-heart" class="w-4 h-4"></i> Doctor view</a></div>
+    </header>
+ 
+    <div id="quick-actions" class="mb-5 rounded-lg border border-[#cfe3df] bg-[#e3f1ed] p-4" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-sm font-semibold text-ink-900">Start with a clinical preset</p><p class="text-xs text-slate-600 mt-1">Use for the demo, then edit every value before saving.</p></div><div class="flex flex-wrap gap-2"><button type="button" class="preset-btn rounded-md bg-white px-3 py-2 text-xs font-semibold text-clinical-teal" data-preset="stable">Stable baseline</button><button type="button" class="preset-btn rounded-md bg-white px-3 py-2 text-xs font-semibold text-status-watch" data-preset="watch">Watch pattern</button><button type="button" class="preset-btn rounded-md bg-white px-3 py-2 text-xs font-semibold text-status-critical" data-preset="critical">Critical pattern</button></div></div>
+    </div>
+    <section class="mb-5 rounded-lg border border-[#cfe3df] bg-white p-4 shadow-sm"><div class="flex items-start gap-3"><i data-lucide="clipboard-check" class="mt-1 w-5 h-5 text-clinical-teal"></i><div><p class="text-sm font-semibold text-ink-900">Doctor's monitoring plan · Dr. Patel</p><p class="mt-1 text-sm text-slate-600">Vital checks every <strong>1 hour</strong>. Flag immediately if HR &gt; 120, HR &lt; 50, or SpO₂ &lt; 92%.</p></div></div></section>
+    <section class="mb-5 rounded-lg border border-[#cfe3df] bg-white p-4 shadow-sm"><div class="flex items-center justify-between gap-3"><div><p class="text-sm font-semibold text-ink-900">Live sensor simulator</p><p id="sensor-status" class="text-xs text-slate-500 mt-1">Manual charting mode</p></div><button id="sensor-toggle" type="button" class="rounded-md border border-slate-100 px-3 py-2 text-xs font-semibold">Start live sensor</button></div></section>
+    <form id="vitals-form" class="space-y-5" aria-live="polite" hidden>
+ 
+      <!-- Respiration rate -->
+      <div class="vital-card">
+        <label for="rr" class="block text-sm font-semibold text-ink-900 mb-1">Respiration rate <span class="text-slate-400 font-normal">breaths/min</span></label>
+        <input type="number" id="rr" name="respiration_rate" inputmode="numeric" required
+               class="num w-full text-2xl rounded-md border border-slate-100 bg-white px-4 py-3"
+               aria-describedby="rr-score">
+        <p class="range-feedback mt-1 text-xs text-slate-500">Reference: below 12 · normal 12–20 · above 21–24 · critical ≥25 /min</p>
+        <p id="rr-score" class="text-xs mt-1 text-slate-600">Score: <span class="score-chip" data-field="respiration_rate">—</span></p>
+      </div>
+ 
+      <!-- SpO2 + oxygen -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="vital-card">
+          <label for="spo2" class="block text-sm font-semibold text-ink-900 mb-1">SpO₂ <span class="text-slate-400 font-normal">%</span></label>
+          <input type="number" id="spo2" name="spo2" inputmode="numeric" required
+                 class="num w-full text-2xl rounded-md border border-slate-100 bg-white px-4 py-3"
+                 aria-describedby="spo2-score">
+             <p class="range-feedback mt-1 text-xs text-slate-500">Reference: normal 95–100% · critical ≤92%</p>
+          <p id="spo2-score" class="text-xs mt-1 text-slate-600">Score: <span class="score-chip" data-field="spo2">—</span></p>
+        </div>
+        <div class="vital-card">
+          <span class="block text-sm font-semibold text-ink-900 mb-1">On supplemental O₂?</span>
+          <div class="flex gap-2" role="group" aria-label="Supplemental oxygen">
+            <button type="button" class="toggle-btn flex-1 rounded-md border border-slate-100 py-3 font-medium" data-name="on_oxygen" data-value="0" aria-pressed="true">Air</button>
+            <button type="button" class="toggle-btn flex-1 rounded-md border border-slate-100 py-3 font-medium" data-name="on_oxygen" data-value="1" aria-pressed="false">O₂</button>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- BP + Pulse -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="vital-card">
+          <label for="sbp" class="block text-sm font-semibold text-ink-900 mb-1">Systolic BP <span class="text-slate-400 font-normal">mmHg</span></label>
+          <input type="number" id="sbp" name="systolic_bp" inputmode="numeric" required
+                 class="num w-full text-2xl rounded-md border border-slate-100 bg-white px-4 py-3"
+                 aria-describedby="sbp-score">
+             <p class="range-feedback mt-1 text-xs text-slate-500">Reference: below 90 · normal 90–120 · above 121–139 · critical ≥140 mmHg</p><div class="mt-2 flex items-center gap-2"><label for="dbp" class="text-xs text-slate-500">Diastolic</label><input type="number" id="dbp" name="diastolic_bp" inputmode="numeric" placeholder="60" class="num w-24 rounded-md border border-slate-100 bg-white px-2 py-1 text-sm"><span id="dbp-feedback" class="range-feedback text-xs text-slate-500">Reference: below 60 · normal 60–80 · above 81–89 · critical ≥90</span></div><p id="sbp-score" class="text-xs mt-1 text-slate-600">Score: <span class="score-chip" data-field="systolic_bp">—</span></p>
+        </div>
+        <div class="vital-card">
+          <label for="hr" class="block text-sm font-semibold text-ink-900 mb-1">Pulse <span class="text-slate-400 font-normal">bpm</span></label>
+          <input type="number" id="hr" name="pulse" inputmode="numeric" required
+                 class="num w-full text-2xl rounded-md border border-slate-100 bg-white px-4 py-3"
+                 aria-describedby="hr-score">
+             <p class="range-feedback mt-1 text-xs text-slate-500">Reference: below 60 · normal 60–100 · above 101–130 · critical ≥131 bpm</p>
+          <p id="hr-score" class="text-xs mt-1 text-slate-600">Score: <span class="score-chip" data-field="pulse">—</span></p>
+        </div>
+      </div>
+ 
+      <!-- Temperature -->
+      <div class="vital-card">
+        <label for="temp" class="block text-sm font-semibold text-ink-900 mb-1">Temperature <span class="text-slate-400 font-normal">°C</span></label>
+        <input type="number" id="temp" name="temperature" step="0.1" inputmode="decimal" required
+               class="num w-full text-2xl rounded-md border border-slate-100 bg-white px-4 py-3"
+               aria-describedby="temp-score">
+        <p class="range-feedback mt-1 text-xs text-slate-500">Reference: below 36.0 · normal 36.0–38.0 · above 38.1–39.0 · critical ≥39.1 °C</p>
+        <p id="temp-score" class="text-xs mt-1 text-slate-600">Score: <span class="score-chip" data-field="temperature">—</span></p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="vital-card"><label for="blood-sugar" class="block text-sm font-semibold text-ink-900 mb-1">Blood sugar <span class="text-slate-400 font-normal">mg/dL</span></label><input type="number" id="blood-sugar" name="blood_sugar" min="20" max="800" inputmode="numeric" class="num w-full text-2xl rounded-md border border-slate-100 bg-white px-4 py-3"><p id="blood-sugar-feedback" class="field-feedback text-xs mt-1">Expected bedside range: 70–180 mg/dL</p></div><div class="vital-card"><label for="urine-output" class="block text-sm font-semibold text-ink-900 mb-1">Urine output <span class="text-slate-400 font-normal">mL/hr</span></label><input type="number" id="urine-output" name="urine_output" min="0" max="2000" inputmode="numeric" class="num w-full text-2xl rounded-md border border-slate-100 bg-white px-4 py-3"><p id="urine-output-feedback" class="field-feedback text-xs mt-1">Target is patient-specific</p></div></div>
+ 
+      <!-- Consciousness -->
+      <div>
+        <span class="block text-sm font-semibold text-ink-900 mb-1">Consciousness (ACVPU)</span>
+        <div class="flex gap-2" role="group" aria-label="Consciousness level">
+          <button type="button" class="toggle-btn flex-1 rounded-md border border-slate-100 py-3 font-medium" data-name="consciousness" data-value="ALERT" aria-pressed="true">Alert</button>
+          <button type="button" class="toggle-btn flex-1 rounded-md border border-slate-100 py-3 font-medium" data-name="consciousness" data-value="CVPU" aria-pressed="false">C / V / P / U</button>
+        </div>
+      </div>
+ 
+      <!-- Live NEWS2 total — the single most important number on this screen -->
+      <div id="news2-summary" class="rounded-lg border-2 p-5 status-rail">
+        <p class="text-xs font-semibold text-slate-400 mb-1">LIVE NEWS2 SCORE</p>
+        <div class="flex items-end gap-3">
+          <span id="news2-total" class="num text-5xl font-bold leading-none">0</span>
+          <span id="news2-band" class="text-sm font-semibold pb-1">Enter vitals to calculate</span>
+        </div>
+        <p id="news2-alert-note" class="text-sm mt-2 hidden"></p>
+      </div>
+ 
+      <div class="flex flex-col sm:flex-row gap-3"><button type="button" id="simulate-sepsis-btn" class="w-full rounded-md border border-[#f3c1b8] bg-[#fff0ed] px-4 py-4 text-sm font-semibold text-status-critical"><i data-lucide="siren" class="mr-2 inline w-4 h-4"></i>Simulate sepsis spike</button><button type="submit" id="save-btn"
+              class="w-full rounded-md bg-clinical-teal hover:bg-clinical-tealdark text-white text-lg font-semibold py-4">
+        Save vitals
+      </button><button type="button" id="reset-btn" class="rounded-md border border-slate-100 bg-white px-5 py-4 text-sm font-semibold text-slate-600 hover:border-clinical-teal">Reset</button></div>
+      <p id="save-confirmation" class="text-status-stable text-sm font-medium hidden" role="status">Saved.</p>
+    </form>
+    <section id="sbar-section" class="mt-8 rounded-lg border border-slate-100 bg-white p-5 shadow-sm"><div class="flex items-start justify-between gap-3"><div><p class="eyebrow text-xs font-semibold text-clinical-teal">SHIFT HANDOFF</p><h2 class="mt-1 font-semibold text-ink-900">Digital SBAR</h2><p class="mt-1 text-xs text-slate-500">A structured handoff for the next care team.</p></div><button id="save-sbar" type="button" class="rounded-md bg-clinical-teal px-3 py-2 text-xs font-semibold text-white">Save handoff</button></div><div class="mt-4 grid gap-3 sm:grid-cols-2"><label class="text-xs font-semibold text-slate-600">Situation<textarea id="sbar-situation" rows="3" class="mt-1 w-full rounded-md border border-slate-100 p-2 text-sm" placeholder="What is happening now?"></textarea></label><label class="text-xs font-semibold text-slate-600">Background<textarea id="sbar-background" rows="3" class="mt-1 w-full rounded-md border border-slate-100 p-2 text-sm" placeholder="Relevant history and context"></textarea></label><label class="text-xs font-semibold text-slate-600">Assessment<textarea id="sbar-assessment" rows="3" class="mt-1 w-full rounded-md border border-slate-100 p-2 text-sm" placeholder="What do you think is happening?"></textarea></label><label class="text-xs font-semibold text-slate-600">Recommendation<textarea id="sbar-recommendation" rows="3" class="mt-1 w-full rounded-md border border-slate-100 p-2 text-sm" placeholder="What should happen next?"></textarea></label></div><p id="sbar-feedback" class="mt-3 text-xs" role="status"></p></section>
+  </main>
+</div>
+<div id="export-modal" class="fixed inset-0 z-30 hidden items-center justify-center bg-[#0e1520]/60 p-4" role="dialog" aria-modal="true" aria-labelledby="export-title"><div class="w-full max-w-3xl rounded-lg bg-white shadow-2xl"><div class="flex items-center justify-between border-b border-slate-100 p-5"><h2 id="export-title" class="font-semibold">Daily ICU chart · shift log</h2><button type="button" class="close-export rounded-md p-2 text-slate-500" aria-label="Close export dialog"><i data-lucide="x"></i></button></div><div id="export-table" class="max-h-[55vh] overflow-auto p-5"></div><div class="flex justify-end gap-3 border-t border-slate-100 p-4"><button type="button" class="close-export rounded-md border border-slate-100 px-4 py-2 text-sm font-semibold">Close</button><button type="button" id="print-chart" class="rounded-md bg-clinical-teal px-4 py-2 text-sm font-semibold text-white">Print / Save PDF</button></div></div></div>
+ 
+<script src="{{ url_for('static', filename='news2-calculator.js') }}"></script>
+<script src="{{ url_for('static', filename='nurse.js') }}"></script>
+<script src="{{ url_for('static', filename='copilot.js') }}"></script>
+<script>lucide.createIcons();</script>
+{% endblock %}

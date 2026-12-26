@@ -1,0 +1,107 @@
+/* Sentinel ICU - shared visual tokens beyond Tailwind utilities */
+
+:root {
+  --navy: #0e1520;
+  --paper: #f4f7f6;
+  --line: #dce5e3;
+  --teal: #0b6e6e;
+}
+
+body { background: var(--paper); }
+.clinical-sidebar { color: #ffffff; }
+.clinical-sidebar .text-slate-400 { color: #e5ecff; }
+.clinical-sidebar .patient-item { color: #ffffff; font-weight: 600; }
+.clinical-sidebar .patient-item:hover { background: rgba(255,255,255,.14); }
+.high-contrast .metric-card { border-color: #5870b5; box-shadow: 0 0 0 2px rgba(36,59,122,.12); }
+.high-contrast .text-slate-500, .high-contrast .text-slate-400 { color: #33415f !important; }
+.range-below { border-color: #2563eb !important; }
+.range-above { border-color: #f59e0b !important; }
+.range-critical { border-color: #dc2626 !important; }
+.app-shell { background: radial-gradient(circle at 85% 0%, #e3f1ed 0, transparent 28rem), var(--paper); }
+.soft-grid { background-image: linear-gradient(rgba(11,110,110,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(11,110,110,.045) 1px, transparent 1px); background-size: 28px 28px; }
+.glass { background: rgba(255,255,255,.86); backdrop-filter: blur(12px); }
+.metric-card { border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(14,21,32,.04); }
+.vital-card { border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.75); padding: 1rem; }
+.step-badge { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 999px; background: #e3f1ed; color: #0b6e6e; font: 600 .75rem "IBM Plex Mono", monospace; }
+.telemetry-chip { display: inline-flex; border-radius: 999px; padding: .35rem .5rem; background: #eaf1f0; color: #30444a; }
+.telemetry-chip.alert { background: #fff0ed; color: #b42318; }
+.telemetry-chip.warn { background: #fff5dc; color: #8a4b08; }
+.attention-card { border-left: 5px solid #b45309; border-radius: 8px; background: #fffdfa; padding: 1rem; box-shadow: 0 4px 14px rgba(14,21,32,.04); }
+.attention-card-critical { border-left-color: #b42318; background: #fff9f8; }
+.attention-label { border-radius: 999px; padding: .35rem .55rem; font-size: .68rem; font-weight: 700; color: #8a4b08; background: #fff0d2; white-space: nowrap; }
+.attention-card-critical .attention-label { color: #b42318; background: #ffe1dc; }
+.copilot-launcher { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 50; border: 0; border-radius: 999px; background: #243b7a; color: white; padding: .85rem 1.1rem; font-weight: 700; box-shadow: 0 12px 30px rgba(14,21,32,.24); }
+.copilot-launcher.hidden { display: none; }
+.copilot-drawer { position: fixed; inset: 0 0 0 auto; z-index: 49; display: flex; width: min(430px, 100vw); flex-direction: column; background: #0e1520; color: #f6f8ff; transform: translateX(105%); transition: transform .25s ease; box-shadow: -12px 0 30px rgba(14,21,32,.25); }
+.copilot-drawer.open { transform: translateX(0); }
+.copilot-drawer.minimized { transform: translateX(calc(100% - 68px)); }
+.copilot-header { display: flex; justify-content: space-between; gap: 1rem; padding: 1.25rem; border-bottom: 1px solid rgba(255,255,255,.1); }
+.copilot-header h2 { margin: .25rem 0; font-size: 1.25rem; }
+.copilot-kicker { color: #72d7d0; font-size: .72rem; font-weight: 800; letter-spacing: .12em; margin: 0; }
+.copilot-connected { color: #a7c957; font-size: .75rem; margin: .35rem 0 0; }
+.copilot-controls button { min-height: 36px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: white; border-radius: 6px; padding: .2rem .65rem; font-size: 1.25rem; }
+.copilot-safety { margin: 1rem; border-left: 3px solid #1b9aaa; background: rgba(27,154,170,.12); color: #d8e7ed; padding: .75rem; font-size: .76rem; line-height: 1.4; }
+.copilot-messages { flex: 1; overflow: auto; padding: 0 1rem 1rem; }
+.copilot-welcome, .copilot-message { border-radius: 8px; background: white; color: #1b2738; padding: .9rem; margin: .7rem 0; }
+.copilot-welcome span { display: block; color: #667386; font-size: .8rem; margin-top: .35rem; }
+.copilot-message pre { white-space: pre-wrap; font: .82rem/1.55 "IBM Plex Sans", sans-serif; margin: .65rem 0; }
+.copilot-message small { display: block; color: #778397; font-size: .68rem; }
+.copilot-user { background: #1b9aaa; color: white; margin-left: 2rem; }
+.copilot-prompts { display: flex; flex-wrap: wrap; gap: .4rem; padding: .75rem 1rem; border-top: 1px solid rgba(255,255,255,.1); }
+.copilot-prompts button { border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: transparent; color: #e5ecff; padding: .45rem .6rem; font-size: .7rem; }
+.copilot-input { display: flex; gap: .5rem; padding: .75rem 1rem; }
+.copilot-input input { min-width: 0; flex: 1; border: 0; border-radius: 6px; padding: .75rem; }
+.copilot-input button { border: 0; border-radius: 6px; background: #1b9aaa; color: white; padding: 0 .9rem; font-weight: 700; }
+.copilot-disclaimer { color: #9eadbd; font-size: .68rem; padding: 0 1rem 1rem; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .copilot-drawer { transition: none; } }
+.metric-card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(14,21,32,.08); transition: .2s ease; }
+.patient-item[aria-current="true"] { background: #e3f1ed; border-color: #63aaa2; box-shadow: inset 4px 0 var(--teal); }
+.toggle-btn[aria-pressed="true"] { background: var(--teal); color: white; border-color: var(--teal); }
+.preset-btn { min-height: 38px; }
+.chart-label { fill: #7c8896; font: 11px "IBM Plex Sans", sans-serif; }
+@media print { aside, header, #quick-actions, #vitals-form, #export-chart-btn, .close-export, #print-chart { display: none !important; } #export-modal { position: static; display: block !important; background: white; } }
+.score-chip { display: inline-flex; min-width: 1.35rem; justify-content: center; }
+.trend-line { fill: none; stroke: #0b6e6e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.trend-prediction { fill: none; stroke: #f26b5e; stroke-width: 3; stroke-dasharray: 6 6; stroke-linecap: round; }
+.trend-area { fill: url(#trendFill); opacity: .5; }
+.eyebrow { letter-spacing: .12em; }
+ 
+.num {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+}
+ 
+/* High-contrast focus ring for keyboard and touch-assisted workflows. */
+:focus-visible {
+  outline: 3px solid #0B6E6E;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+ 
+button, a, input, select {
+  min-height: 44px;
+}
+ 
+.status-rail {
+  border-left-width: 6px;
+}
+ 
+.status-rail--stable  { border-color: #157F5A; }
+.status-rail--watch   { border-color: #B45309; }
+.status-rail--critical{ border-color: #B42318; }
+ 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+ 
+/* Reserve motion for the single active alert. */
+@keyframes alert-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0.35); }
+  50%      { box-shadow: 0 0 0 8px rgba(180, 35, 24, 0); }
+}
+.alert-pulse { animation: alert-pulse 2.2s ease-in-out infinite; }

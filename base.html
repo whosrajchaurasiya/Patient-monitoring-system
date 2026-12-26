@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Sentinel ICU{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: { 900: '#0E1520', 800: '#161F2E', 700: '#232E42' },
+          slate: { 50: '#F7F9FA', 100: '#EDF1F4', 400: '#7C8896', 600: '#4B5768' },
+          clinical: { teal: '#0B6E6E', tealdark: '#095959' },
+          status: { stable: '#157F5A', watch: '#B45309', critical: '#B42318' },
+          signal: { cyan: '#1B9AAA', lime: '#A7C957', coral: '#F26B5E' },
+        },
+        fontFamily: {
+          sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        },
+      }
+    }
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="bg-slate-50 text-ink-900 font-sans antialiased">
+{% if session.get('role') %}<a href="{{ url_for('logout') }}" class="fixed right-4 top-4 z-40 flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm"><i data-lucide="log-out" class="h-4 w-4"></i> Sign out</a>{% endif %}
+{% block content %}{% endblock %}
+</body>
+</html>
